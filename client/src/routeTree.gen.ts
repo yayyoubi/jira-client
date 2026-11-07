@@ -13,7 +13,10 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as LayoutAuthenticatedRouteImport } from './routes/_layout/_authenticated'
 import { Route as AuthSignInRouteImport } from './routes/auth/sign-in'
 import { Route as AuthSignUpRouteImport } from './routes/auth/sign-up'
-import { Route as LayoutAuthenticatedDashboardRouteImport } from './routes/_layout/_authenticated/dashboard'
+import { Route as LayoutAuthenticatedInvitationsRouteImport } from './routes/_layout/_authenticated/invitations'
+import { Route as LayoutAuthenticatedOnboardingRouteImport } from './routes/_layout/_authenticated/onboarding'
+import { Route as LayoutAuthenticatedDashboardIndexRouteImport } from './routes/_layout/_authenticated/dashboard/index'
+import { Route as LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteImport } from './routes/_layout/_authenticated/dashboard/workspace/$workspaceId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,10 +37,28 @@ const AuthSignUpRoute = AuthSignUpRouteImport.update({
   path: '/auth/sign-up',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LayoutAuthenticatedDashboardRoute =
-  LayoutAuthenticatedDashboardRouteImport.update({
-    id: '/dashboard',
-    path: '/dashboard',
+const LayoutAuthenticatedInvitationsRoute =
+  LayoutAuthenticatedInvitationsRouteImport.update({
+    id: '/invitations',
+    path: '/invitations',
+    getParentRoute: () => LayoutAuthenticatedRoute,
+  } as any)
+const LayoutAuthenticatedOnboardingRoute =
+  LayoutAuthenticatedOnboardingRouteImport.update({
+    id: '/onboarding',
+    path: '/onboarding',
+    getParentRoute: () => LayoutAuthenticatedRoute,
+  } as any)
+const LayoutAuthenticatedDashboardIndexRoute =
+  LayoutAuthenticatedDashboardIndexRouteImport.update({
+    id: '/dashboard/',
+    path: '/dashboard/',
+    getParentRoute: () => LayoutAuthenticatedRoute,
+  } as any)
+const LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute =
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteImport.update({
+    id: '/dashboard/workspace/$workspaceId',
+    path: '/dashboard/workspace/$workspaceId',
     getParentRoute: () => LayoutAuthenticatedRoute,
   } as any)
 
@@ -45,13 +66,19 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
-  '/dashboard': typeof LayoutAuthenticatedDashboardRoute
+  '/invitations': typeof LayoutAuthenticatedInvitationsRoute
+  '/onboarding': typeof LayoutAuthenticatedOnboardingRoute
+  '/dashboard/': typeof LayoutAuthenticatedDashboardIndexRoute
+  '/dashboard/workspace/$workspaceId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
-  '/dashboard': typeof LayoutAuthenticatedDashboardRoute
+  '/invitations': typeof LayoutAuthenticatedInvitationsRoute
+  '/onboarding': typeof LayoutAuthenticatedOnboardingRoute
+  '/dashboard': typeof LayoutAuthenticatedDashboardIndexRoute
+  '/dashboard/workspace/$workspaceId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -59,20 +86,40 @@ export interface FileRoutesById {
   '/_layout/_authenticated': typeof LayoutAuthenticatedRouteWithChildren
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
-  '/_layout/_authenticated/dashboard': typeof LayoutAuthenticatedDashboardRoute
+  '/_layout/_authenticated/invitations': typeof LayoutAuthenticatedInvitationsRoute
+  '/_layout/_authenticated/onboarding': typeof LayoutAuthenticatedOnboardingRoute
+  '/_layout/_authenticated/dashboard/': typeof LayoutAuthenticatedDashboardIndexRoute
+  '/_layout/_authenticated/dashboard/workspace/$workspaceId': typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth/sign-in' | '/auth/sign-up' | '/dashboard'
+  fullPaths:
+    | '/'
+    | '/auth/sign-in'
+    | '/auth/sign-up'
+    | '/invitations'
+    | '/onboarding'
+    | '/dashboard/'
+    | '/dashboard/workspace/$workspaceId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth/sign-in' | '/auth/sign-up' | '/dashboard'
+  to:
+    | '/'
+    | '/auth/sign-in'
+    | '/auth/sign-up'
+    | '/invitations'
+    | '/onboarding'
+    | '/dashboard'
+    | '/dashboard/workspace/$workspaceId'
   id:
     | '__root__'
     | '/'
     | '/_layout/_authenticated'
     | '/auth/sign-in'
     | '/auth/sign-up'
-    | '/_layout/_authenticated/dashboard'
+    | '/_layout/_authenticated/invitations'
+    | '/_layout/_authenticated/onboarding'
+    | '/_layout/_authenticated/dashboard/'
+    | '/_layout/_authenticated/dashboard/workspace/$workspaceId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -112,22 +159,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignUpRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_layout/_authenticated/dashboard': {
-      id: '/_layout/_authenticated/dashboard'
+    '/_layout/_authenticated/invitations': {
+      id: '/_layout/_authenticated/invitations'
+      path: '/invitations'
+      fullPath: '/invitations'
+      preLoaderRoute: typeof LayoutAuthenticatedInvitationsRouteImport
+      parentRoute: typeof LayoutAuthenticatedRoute
+    }
+    '/_layout/_authenticated/onboarding': {
+      id: '/_layout/_authenticated/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof LayoutAuthenticatedOnboardingRouteImport
+      parentRoute: typeof LayoutAuthenticatedRoute
+    }
+    '/_layout/_authenticated/dashboard/': {
+      id: '/_layout/_authenticated/dashboard/'
       path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof LayoutAuthenticatedDashboardRouteImport
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardIndexRouteImport
+      parentRoute: typeof LayoutAuthenticatedRoute
+    }
+    '/_layout/_authenticated/dashboard/workspace/$workspaceId': {
+      id: '/_layout/_authenticated/dashboard/workspace/$workspaceId'
+      path: '/dashboard/workspace/$workspaceId'
+      fullPath: '/dashboard/workspace/$workspaceId'
+      preLoaderRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRouteImport
       parentRoute: typeof LayoutAuthenticatedRoute
     }
   }
 }
 
 interface LayoutAuthenticatedRouteChildren {
-  LayoutAuthenticatedDashboardRoute: typeof LayoutAuthenticatedDashboardRoute
+  LayoutAuthenticatedInvitationsRoute: typeof LayoutAuthenticatedInvitationsRoute
+  LayoutAuthenticatedOnboardingRoute: typeof LayoutAuthenticatedOnboardingRoute
+  LayoutAuthenticatedDashboardIndexRoute: typeof LayoutAuthenticatedDashboardIndexRoute
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute: typeof LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute
 }
 
 const LayoutAuthenticatedRouteChildren: LayoutAuthenticatedRouteChildren = {
-  LayoutAuthenticatedDashboardRoute: LayoutAuthenticatedDashboardRoute,
+  LayoutAuthenticatedInvitationsRoute: LayoutAuthenticatedInvitationsRoute,
+  LayoutAuthenticatedOnboardingRoute: LayoutAuthenticatedOnboardingRoute,
+  LayoutAuthenticatedDashboardIndexRoute:
+    LayoutAuthenticatedDashboardIndexRoute,
+  LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute:
+    LayoutAuthenticatedDashboardWorkspaceWorkspaceIdRoute,
 }
 
 const LayoutAuthenticatedRouteWithChildren =
