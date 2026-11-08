@@ -1,5 +1,5 @@
 import { defineRelations } from "drizzle-orm";
-import { pgTable, text, timestamp, boolean, index } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, integer, index } from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -95,11 +95,7 @@ export const member = pgTable(
       .references(() => user.id, { onDelete: "cascade" }),
     role: text("role").default("member").notNull(),
     createdAt: timestamp("created_at").notNull(),
-  },
-  (table) => [
-    index("member_organizationId_idx").on(table.organizationId),
-    index("member_userId_idx").on(table.userId),
-  ],
+  }
 );
 
 export const invitation = pgTable(
@@ -117,12 +113,89 @@ export const invitation = pgTable(
     inviterId: text("inviter_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
-  },
-  (table) => [
-    index("invitation_organizationId_idx").on(table.organizationId),
-    index("invitation_email_idx").on(table.email),
-  ],
+  }
 );
+
+export const project = pgTable(
+  "project",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("workspace_id")
+      .notNull()
+      .references(() => organization.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    slug: text("slug").notNull(),
+    icon: text("icon").default("Layout"),
+    name: text("name").notNull(),
+    description: text("description"),
+    archivedAt: timestamp("archived_at", { mode: "date" }),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    position: integer("position").notNull().default(0),
+  }
+);
+
+
+export const task = pgTable(
+  "task",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => project.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    position: integer("position").default(0),
+    number: integer("number").default(1),
+    userId: text("assignee_id").references(() => user.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    title: text("title").notNull(),
+    description: text("description"),
+    status: text("status").notNull().default("to-do"),
+    columnId: text("column_id").references(() => column.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    priority: text("priority").default("low").notNull(),
+    startDate: timestamp("start_date", { mode: "date" }),
+    dueDate: timestamp("due_date", { mode: "date" }),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  }
+);
+
+
+export const column = pgTable(
+  "column",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => project.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    name: text("name").notNull(),
+    slug: text("slug").notNull(),
+    position: integer("position").notNull().default(0),
+    icon: text("icon"),
+    color: text("color"),
+    isFinal: boolean("is_final").default(false).notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  }
+);
+
 
 
 export const relations = defineRelations(
@@ -133,7 +206,10 @@ export const relations = defineRelations(
     verification,
     organization,
     member,
-    invitation
+    invitation,
+    project,
+    task,
+    column,
   },
   (r) => ({
     user: {
@@ -152,6 +228,10 @@ export const relations = defineRelations(
       invitations: r.many.invitation({
         from: r.user.id,
         to: r.invitation.inviterId,
+      }),
+      assignedTasks: r.many.task({
+        from: r.user.id,
+        to: r.task.userId,
       }),
 
     },
@@ -178,6 +258,10 @@ export const relations = defineRelations(
         from: r.organization.id,
         to: r.invitation.organizationId,
       }),
+      projects: r.many.project({
+        from: r.organization.id,
+        to: r.project.organizationId,
+      }),
 
     },
     member: {
@@ -202,6 +286,47 @@ export const relations = defineRelations(
         from: r.invitation.inviterId,
         to: r.user.id,
         optional: false,
+      }),
+    },
+    project: {
+      organization: r.one.organization({
+        from: r.project.organizationId,
+        to: r.organization.id,
+        optional: false,
+      }),
+      tasks: r.many.task({
+        from: r.project.id,
+        to: r.task.projectId,
+      }),
+      columns: r.many.column({
+        from: r.project.id,
+        to: r.column.projectId,
+      }),
+    },
+    task: {
+      project: r.one.project({
+        from: r.task.projectId,
+        to: r.project.id,
+        optional: false,
+      }),
+      assignee: r.one.user({
+        from: r.task.userId,
+        to: r.user.id,
+      }),
+      column: r.one.column({
+        from: r.task.columnId,
+        to: r.column.id,
+      }),
+    },
+    column: {
+      project: r.one.project({
+        from: r.column.projectId,
+        to: r.project.id,
+        optional: false,
+      }),
+      tasks: r.many.task({
+        from: r.column.id,
+        to: r.task.columnId,
       }),
     },
 

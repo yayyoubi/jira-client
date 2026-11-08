@@ -24,6 +24,7 @@ app.use("*",
     credentials: true
   })
 )
+app.all("/api/auth/*", (c) => auth.handler(c.req.raw))
 
 
 app.use("/*", async (c, next) => {
@@ -43,12 +44,11 @@ app.use("/*", async (c, next) => {
   await next()
 })
 
-const projectApp = app.route("/project", projectRoutes)
-const invitationApp = app.route("/invitation", invitationRoutes)
 
 
-
-app.all("/api/auth/*", (c) => auth.handler(c.req.raw))
+const routes = app
+    .route("/project", projectRoutes)
+    .route("/invitation", invitationRoutes)
 
 
 
@@ -59,6 +59,4 @@ serve({
   console.log(`Server is running on http://localhost:${info.port}`)
 })
 
-export type AppType =
-  typeof projectApp
-  | typeof invitationApp
+export type AppType = typeof routes
