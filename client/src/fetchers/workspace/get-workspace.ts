@@ -1,6 +1,6 @@
 import { authClient } from "#/lib/auth-client"
 
-const getWorspaces = async () => {
+const getWorkspaces = async () => {
     const {data, error} = await authClient.organization.list()
     if (error) {
         throw new Error(error.message || "Failed to fetch workspaces")
@@ -9,4 +9,4 @@ const getWorspaces = async () => {
     return data
 }
 
-export default getWorspaces
+export default getWorkspaces

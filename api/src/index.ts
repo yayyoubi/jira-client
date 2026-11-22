@@ -6,6 +6,7 @@ import { auth } from './auth'
 import { projectRoutes } from './project'
 import {invitationRoutes} from './invitation'
 import type { Session, User } from "better-auth/types"
+import { taskRoutes } from './task'
 
 export type Variables = {
   userId: string,
@@ -49,6 +50,7 @@ app.use("/*", async (c, next) => {
 const routes = app
     .route("/project", projectRoutes)
     .route("/invitation", invitationRoutes)
+    .route("/task", taskRoutes)
 
 
 

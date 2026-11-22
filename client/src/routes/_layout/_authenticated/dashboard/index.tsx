@@ -1,5 +1,5 @@
 import { getPendingInvitations } from '#/fetchers/invitation/get-pending-invitations'
-import getWorspaces from '#/fetchers/workspace/get-workspace'
+import getWorkspaces from '#/fetchers/workspace/get-workspace'
 import { authClient } from '#/lib/auth-client'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 
@@ -8,7 +8,7 @@ export const Route = createFileRoute('/_layout/_authenticated/dashboard/')({
         let workspaces
         let invitations
         try {
-            workspaces = await getWorspaces()
+            workspaces = await getWorkspaces()
             invitations = await getPendingInvitations()
         } catch (error) {
             throw error
