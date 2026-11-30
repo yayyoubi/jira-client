@@ -1,5 +1,5 @@
 import { defineRelations } from "drizzle-orm";
-import { pgTable, text, timestamp, boolean, integer, index } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, integer, index, jsonb } from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -196,6 +196,35 @@ export const column = pgTable(
   }
 );
 
+export const activity = pgTable(
+  "activity",
+  {
+    id: text("id").primaryKey(),
+    taskId: text("task_id")
+      .notNull()
+      .references(() => task.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    type: text("type").notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+    userId: text("user_id").references(() => user.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    content: text("content"),
+    eventData: jsonb("event_data"),
+    externalUserName: text("external_user_name"),
+    externalUserAvatar: text("external_user_avatar"),
+    externalSource: text("external_source"),
+    externalUrl: text("external_url"),
+  },
+);
+
 
 
 export const relations = defineRelations(
@@ -210,6 +239,7 @@ export const relations = defineRelations(
     project,
     task,
     column,
+    activity
   },
   (r) => ({
     user: {
@@ -233,6 +263,10 @@ export const relations = defineRelations(
         from: r.user.id,
         to: r.task.userId,
       }),
+      activities: r.many.activity({
+        from: r.user.id,
+        to: r.activity.userId
+      })
 
     },
     session: {
@@ -317,6 +351,11 @@ export const relations = defineRelations(
         from: r.task.columnId,
         to: r.column.id,
       }),
+
+      activities: r.many.activity({
+        from: r.task.id,
+        to: r.activity.taskId
+      })
     },
     column: {
       project: r.one.project({
@@ -329,6 +368,17 @@ export const relations = defineRelations(
         to: r.task.columnId,
       }),
     },
+
+    activity: {
+      task: r.one.task({
+        from: r.activity.taskId,
+        to: r.task.id
+      }),
+      user: r.one.user({
+        from: r.activity.userId,
+        to: r.user.id
+      })
+    }
 
   }),
 ) 

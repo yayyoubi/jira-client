@@ -1,3 +1,4 @@
+import { DEFAULT_COLUMN_ICON_NAMES, DEFAULT_COLUMNS } from "#/constants/column-icons";
 import {
   ChevronDown,
   ChevronsUp,
@@ -29,6 +30,30 @@ export function getPriorityIcon(priority: string) {
     default:
       return <Minus className="h-[12px] w-[12px] text-muted-foreground" />;
   }
+}
+
+export function getStatusLabel(status: string) {
+  return (
+    DEFAULT_COLUMNS.find((column) => column.id === status)?.name ??
+    toDisplayCase(status)
+  );
+}
+
+
+export function getStatusDisplayLabel(status: string, columnName?: string) {
+  const defaultName = DEFAULT_COLUMNS.find(
+    (column) => column.id === status,
+  )?.name;
+
+  if (columnName) {
+    if (defaultName && columnName === defaultName) {
+      return getStatusLabel(status);
+    }
+
+    return columnName;
+  }
+
+  return getStatusLabel(status);
 }
 
 

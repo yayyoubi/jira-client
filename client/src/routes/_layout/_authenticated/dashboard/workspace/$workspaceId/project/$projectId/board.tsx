@@ -1,17 +1,24 @@
 import BoardToolbar from '#/components/board/board-toolbar'
 import { ProjectLayout } from '#/components/common/project-layout'
 import KanbanBoard from '#/components/kanban-board'
+import TaskDetailsSheet from '#/components/task/task-details-sheet'
 import { useGetTasks } from '#/hooks/queries/task/use-get-tasks'
 import { useGetActiveWorkspaceUsers } from '#/hooks/queries/workspace-users/use-get-active-workspace-users'
 import { useTaskFilters } from '#/hooks/use-task-filters'
 import useProjectStore from '#/store/project'
-import { createFileRoute } from '@tanstack/react-router'
-import { useEffect } from 'react'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { useCallback, useEffect } from 'react'
+import z from "zod"
+const boardSearchSchema = z.object({
+  taskId: z.string().optional(),
+
+})
 
 export const Route = createFileRoute(
   '/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/board',
 )({
   component: RouteComponent,
+  validateSearch: boardSearchSchema
 })
 
 const skeletonColumns = [
@@ -57,6 +64,8 @@ function BoardSkeleton() {
 
 function RouteComponent() {
   const { projectId, workspaceId } = Route.useParams()
+  const { taskId } = Route.useSearch()
+  const navigate = useNavigate()
   const { project, setProject } = useProjectStore()
   const { data: users } = useGetActiveWorkspaceUsers(workspaceId)
   const { data, isLoading } = useGetTasks(projectId, workspaceId)
@@ -75,6 +84,14 @@ function RouteComponent() {
     hasActiveFilters,
     clearFilters
   } = useTaskFilters(project)
+
+  const handleCloseTaskSheet = useCallback(() => {
+    navigate({
+      to: ".",
+      search: {},
+      replace: true
+    })
+  }, [navigate])
   return (
     <div>
       <ProjectLayout
@@ -105,6 +122,12 @@ function RouteComponent() {
 
 
           </div>
+          <TaskDetailsSheet
+            taskId={taskId}
+            projectId={projectId}
+            workspaceId={workspaceId}
+            onClose={handleCloseTaskSheet}
+          />
 
         </div>
 

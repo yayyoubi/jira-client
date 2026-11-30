@@ -15,7 +15,7 @@ function getProjectStatistics(
     ).length
     const dueDates = tasks.
         map((task) => task.dueDate)
-        .filter((dueDate): dueDate is Date => Date != null)
+        .filter((dueDate): dueDate is Date => dueDate != null)
     return {
         totalTasks,
         completionPercentage:

@@ -1,16 +1,16 @@
 import z from "zod"
 
 const VALID_PRIORITIES = [
-  "no-priority",
-  "low",
-  "medium",
-  "high",
-  "urgent",
+    "no-priority",
+    "low",
+    "medium",
+    "high",
+    "urgent",
 ] as const;
 
 const priority = z.enum(VALID_PRIORITIES);
 export const projectIdParam = z.object({ projectId: z.string() });
-export const listTasksQuery = z.object({ workspaceId: z.string().trim().min(1, "Workspace ID is required") });
+export const workspaceIdSchema = z.object({ workspaceId: z.string().trim().min(1, "Workspace ID is required") });
 
 export const createTaskBody = z.object({
     workspaceId: z.string().trim().min(1, "Workspace ID is required"),
@@ -37,3 +37,14 @@ export const updateTaskBody = z.object({
 });
 
 export const taskParam = z.object({ id: z.string() });
+
+export const updateDueDateBody = z.object({ dueDate: z.string().optional() });
+
+export const updateAssigneeBody = z.object({
+    userId: z.string().nullable()
+});
+export const updatePriorityBody = z.object({ priority });
+export const updateStatusBody = z.object({ status: z.string() });
+export const updateTitleBody = z.object({ title: z.string() });
+export const updateDescriptionBody = z.object({ description: z.string() });
+export type Priority = z.infer<typeof priority>;

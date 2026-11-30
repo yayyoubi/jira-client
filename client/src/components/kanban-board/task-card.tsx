@@ -40,6 +40,26 @@ function TaskCard({ task }: {
     )
     const taskIsCompleted = isTaskCompleted(task.status, project?.columns)
 
+    function handleTaskCardClick() {
+        if (!project || !task || !workspace) return;
+
+
+        const currentParams = new URLSearchParams(window.location.search);
+        const currentTaskId = currentParams.get("taskId");
+
+        if (currentTaskId === task.id) {
+            navigate({
+                to: ".",
+                search: {},
+            });
+        } else {
+            navigate({
+                to: ".",
+                search: { taskId: task.id },
+            });
+        }
+    }
+
     const assignee = useMemo(() => {
         return workspaceUsers?.members.find(
             (member) => member.userId === task.userId
@@ -71,7 +91,7 @@ function TaskCard({ task }: {
             <ContextMenu>
                 <ContextMenuTrigger asChild>
                     <div
-
+                        onClick={handleTaskCardClick}
                         className={`group border-border relative rounded-lg border bg-background p-3 shadow-xs/5 transition-[background-color,border-color,box-shadow,scale] duration-150 ease-out active:scale-[0.98]  cursor-move
                              ${isDragging
                                 ? "border-ring/40 bg-card shadow-lg"
