@@ -29,10 +29,6 @@ type ActivityItem = {
   createdAt: string;
   userId: string | null;
   taskId: string;
-  externalUserName?: string | null;
-  externalUserAvatar?: string | null;
-  externalSource?: string | null;
-  externalUrl?: string | null;
 };
 
 function getEventDataRecord(

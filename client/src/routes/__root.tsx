@@ -6,6 +6,7 @@ import {
 
 import '../styles.css'
 import { ToastProvider } from '#/components/ui/toast'
+import { ThemeProvider } from '#/components/theme-provider'
 
 export const Route = createRootRoute({
   component: RootComponent,
@@ -16,9 +17,13 @@ function RootComponent() {
   return (
     <>
       <QueryClientProvider client={queryClient}>
-        <ToastProvider position='bottom-right'>
-          <Outlet />
-        </ToastProvider>
+        <ThemeProvider>
+
+
+          <ToastProvider position='bottom-right'>
+            <Outlet />
+          </ToastProvider>
+        </ThemeProvider>
 
       </QueryClientProvider>
 
