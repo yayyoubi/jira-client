@@ -4,7 +4,7 @@ import { cors } from 'hono/cors'
 import { logger } from 'hono/logger'
 import { auth } from './auth'
 import { projectRoutes } from './project'
-import {invitationRoutes} from './invitation'
+import { invitationRoutes } from './invitation'
 import type { Session, User } from "better-auth/types"
 import { taskRoutes } from './task'
 import { columnRoutes } from './column'
@@ -31,6 +31,11 @@ app.all("/api/auth/*", (c) => auth.handler(c.req.raw))
 
 
 app.use("/*", async (c, next) => {
+  if (
+    c.req.path.startsWith("/invitation/") && c.req.path !== "/invitation/pending"
+  ) {
+    return next()
+  }
   const session = await auth.api.getSession(
     { headers: c.req.raw.headers }
   )
@@ -50,11 +55,11 @@ app.use("/*", async (c, next) => {
 
 
 const routes = app
-    .route("/project", projectRoutes)
-    .route("/invitation", invitationRoutes)
-    .route("/task", taskRoutes)
-    .route("/column", columnRoutes)
-    .route("/activity", activityRoutes)
+  .route("/project", projectRoutes)
+  .route("/invitation", invitationRoutes)
+  .route("/task", taskRoutes)
+  .route("/column", columnRoutes)
+  .route("/activity", activityRoutes)
 
 
 serve({

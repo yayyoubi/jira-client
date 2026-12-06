@@ -10,7 +10,7 @@ type CreateWorkspaceRequest = {
 }
 function useCreateWorkspace() {
     return useMutation({
-        mutationFn: async ({
+            mutationFn: async ({
             name, description
         }: CreateWorkspaceRequest) => {
             const slug = `${slugify(name)}-${crypto.randomUUID().slice(0, 8)}`;

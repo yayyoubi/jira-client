@@ -16,7 +16,7 @@ export const Route = createFileRoute('/_layout/_authenticated/dashboard/')({
 
         if (invitations && invitations.length > 0 && !workspaces.length) {
             throw redirect({
-                to: "/invitations"
+                to: "/dashboard/invitations"
             })
         }
         const session = await authClient.getSession()
