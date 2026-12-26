@@ -21,6 +21,7 @@ import { formatDateMedium } from "#/lib/format";
 import { toast } from "#/lib/toast";
 import TaskDescriptionEditor from "./task/task-description-editor";
 import useCreateTask from "#/hooks/mutations/task/use-create-task";
+import { useWorkspacePermission } from "#/hooks/use-workspace-permission";
 
 type CreateTaskModalProps = {
   open: boolean;
@@ -79,6 +80,9 @@ function CreateTaskModal({
   const { data: workspaceUsers } = useGetActiveWorkspaceUsers(
     workspaceId,
   );
+
+  const { canCreateTasks } = useWorkspacePermission();
+  const canCreateTaskCapability = canCreateTasks();
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -199,6 +203,8 @@ function CreateTaskModal({
   const selectedUser = workspaceUsers?.members?.find(
     (u) => u.userId === assigneeId,
   );
+
+  if (!canCreateTaskCapability) return null;
 
 
   return (

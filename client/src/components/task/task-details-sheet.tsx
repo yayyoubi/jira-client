@@ -27,19 +27,7 @@ export default function TaskDetailsSheet({
     const { data: project } = useGetProject({ id: projectId, workspaceId })
     const navigate = useNavigate()
 
-    const handleOpenFullPage = useCallback(() => {
-        if (!taskId) return
-        navigate({
-            to: "/dashboard/workspace/$workspaceId/project/$projectId/task/$taskId",
 
-            params: {
-                workspaceId,
-                projectId,
-                taskId
-            }
-        })
-
-    }, [navigate, workspaceId, projectId, taskId])
 
     return (
         <Sheet open={!!taskId} onOpenChange={(open) => !open && onClose()}>
@@ -59,29 +47,11 @@ export default function TaskDetailsSheet({
 
                     <div className="flex items-center gap-1">
                         {
-                            taskId && <TaskDeleteButton taskId={taskId} onDelete={onClose} />
+                            taskId && <TaskDeleteButton taskId={taskId} workspaceId={workspaceId} onDelete={onClose} />
                         }
 
 
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={handleOpenFullPage}
-                                        className="text-foreground"
-                                    >
-                                        <Maximize2 className="size-4" />
 
-
-                                    </Button>
-
-                                </TooltipTrigger>
-                                <TooltipContent>{"Open in full page"}</TooltipContent>
-                            </Tooltip>
-
-                        </TooltipProvider>
 
                         <Button className="text-foreground"
                             size="sm"

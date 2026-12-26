@@ -7,10 +7,13 @@ import { produce } from "immer"
 import { useUpdateTask } from '#/hooks/mutations/task/use-update-task';
 import useProjectStore from '#/store/project';
 import { useQueryClient } from '@tanstack/react-query';
+import { useWorkspacePermission } from '#/hooks/use-workspace-permission';
 function KanbanBoard({
-    project
+    project,
+    visibleProject = project,
 }: {
     project: ProjectWithTasks | undefined
+    visibleProject?: ProjectWithTasks | null
 }) {
 
     const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null)
@@ -18,14 +21,18 @@ function KanbanBoard({
      const queryClient = useQueryClient();
 
     const setProject = useProjectStore((state) => state.setProject);
+    const { canUpdateTasks } = useWorkspacePermission();
+    const canEdit = canUpdateTasks();
 
     const handleDragStart = (event: DragStartEvent) => {
+        if (!canEdit) return;
         setActiveId(event.active.id)
 
     }
 
 
     const handleDragEnd = (event: DragEndEvent) => {
+        if (!canEdit) return;
         const { active, over } = event;
         setActiveId(null);
 
@@ -178,7 +185,7 @@ function KanbanBoard({
                 <div className="min-h-0 flex-1 overflow-x-auto [-webkit-overflow-scrolling:touch]">
                     <div className="flex h-full min-w-max gap-4 px-4 py-4 md:px-5">
                         {
-                            project?.columns.map((column) => (
+                            visibleProject?.columns.map((column) => (
                                 <div
                                     key={column.id}
                                     className='h-full max-w-96 min-w-80 shrink-0 flex-1'

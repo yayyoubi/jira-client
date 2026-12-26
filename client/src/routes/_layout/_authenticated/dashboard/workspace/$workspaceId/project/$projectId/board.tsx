@@ -82,7 +82,8 @@ function RouteComponent() {
     filters,
     updateFilter,
     hasActiveFilters,
-    clearFilters
+    clearFilters,
+    filteredProject
   } = useTaskFilters(project)
 
   const handleCloseTaskSheet = useCallback(() => {
@@ -116,7 +117,7 @@ function RouteComponent() {
             {
               isLoading ? (
                 <BoardSkeleton />) : (
-                <KanbanBoard project={project} />
+                <KanbanBoard project={project} visibleProject={filteredProject} />
               )
             }
 

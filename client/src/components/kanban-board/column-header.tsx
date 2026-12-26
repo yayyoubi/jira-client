@@ -9,6 +9,7 @@ import useProjectStore from "#/store/project"
 import { toast } from "#/lib/toast"
 import { ArchiveTasksModal } from "../archive-tasks-modal"
 import { useUpdateTask } from "#/hooks/mutations/task/use-update-task";
+import { useWorkspacePermission } from "#/hooks/use-workspace-permission";
 
 type ColumnHeaderProps = {
     column: ProjectWithTasks["columns"][number]
@@ -18,6 +19,12 @@ function ColumnHeader({ column }: ColumnHeaderProps) {
     const [isArchiveModalOpen, setIsArchiveModalOpen] = useState(false);
     const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
     const { mutate: updateTask } = useUpdateTask(project?.workspaceId ?? "");
+
+    const { canUpdateTasks, canCreateTasks } = useWorkspacePermission();
+
+    const canUpdate = canUpdateTasks();
+    const canCreate = canCreateTasks();
+
 
     const handleConfirmArchive = () => {
         if (!column.isFinal || !project) return;
@@ -61,25 +68,38 @@ function ColumnHeader({ column }: ColumnHeaderProps) {
                 </span>
             </div>
             <div className="flex items-center">
-                <button
-                    type="button"
-                    onClick={() => setIsArchiveModalOpen(true)}
-                    className="flex items-center rounded-md px-2 py-1 text-left text-muted-foreground transition-colors hover:bg-accent/50"
-                    title="Archive all tasks"
-                >
-                    <Archive className="w-4 h-4 text-muted-foreground " />
+                {
+                    canUpdate && column.isFinal && column.tasks.length > 0 && (
+                        <button
+                            type="button"
+                            onClick={() => setIsArchiveModalOpen(true)}
+                            className="flex items-center rounded-md px-2 py-1 text-left text-muted-foreground transition-colors hover:bg-accent/50"
+                            title="Archive all tasks"
+                        >
+                            <Archive className="w-4 h-4 text-muted-foreground " />
 
-                </button>
+                        </button>
 
-                <button
-                    type="button"
-                    onClick={() => setIsTaskModalOpen(true)}
-                    className="flex items-center rounded-md px-2 py-1 text-left text-muted-foreground transition-colors hover:bg-accent/50"
-                    title="Add task"
-                >
-                    <Plus className="w-4 h-4 text-muted-foreground " />
+                    )
+                }
 
-                </button>
+
+                {
+                    canCreate && (
+                        <button
+                            type="button"
+                            onClick={() => setIsTaskModalOpen(true)}
+                            className="flex items-center rounded-md px-2 py-1 text-left text-muted-foreground transition-colors hover:bg-accent/50"
+                            title="Add task"
+                        >
+                            <Plus className="w-4 h-4 text-muted-foreground " />
+
+                        </button>
+
+                    )
+                }
+
+
             </div>
 
 

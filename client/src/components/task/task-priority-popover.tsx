@@ -11,10 +11,11 @@ import { useUpdateTaskPriority } from "#/hooks/mutations/task/use-update-task-st
 import { getPriorityLabel, getPriorityIcon } from "#/lib/priority"
 import { toast } from "@/lib/toast";
 import type Task from "@/types/task";
+import { useWorkspacePermission } from "#/hooks/use-workspace-permission";
 
 type TaskPriorityPopoverProps = {
   task: Task;
-  workspaceId : string,
+  workspaceId: string,
   children: React.ReactNode;
 };
 
@@ -33,6 +34,8 @@ export default function TaskPriorityPopover({
 }: TaskPriorityPopoverProps) {
   const [open, setOpen] = useState(false);
   const { mutateAsync: updateTaskPriority } = useUpdateTaskPriority();
+  const { canUpdateTasks } = useWorkspacePermission();
+  const canEdit = canUpdateTasks();
 
 
   const handlePriorityChange = useCallback(
@@ -44,7 +47,7 @@ export default function TaskPriorityPopover({
             ...task,
             priority: newPriority,
           },
-          workspaceId : workspaceId
+          workspaceId: workspaceId
 
         });
         setOpen(false);
@@ -57,6 +60,7 @@ export default function TaskPriorityPopover({
     },
     [task, updateTaskPriority],
   );
+  if (!canEdit) return <>{children}</>;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

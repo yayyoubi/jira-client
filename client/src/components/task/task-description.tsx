@@ -4,18 +4,24 @@ import { Button } from "@/components/ui/button";
 import { useUpdateTaskDescription } from "#/hooks/mutations/task/use-update-task-description";
 import useGetTask from "@/hooks/queries/task/use-get-task";
 import { toast } from "@/lib/toast";
+import { useWorkspacePermission } from "#/hooks/use-workspace-permission";
 
 type TaskDescriptionProps = {
   taskId: string;
-  workspaceId : string
+  workspaceId: string
 };
 
 export default function TaskDescription({ taskId, workspaceId }: TaskDescriptionProps) {
   const { data: task } = useGetTask(taskId, workspaceId);
   const { mutateAsync: updateDescription, isPending } =
     useUpdateTaskDescription(workspaceId);
+
+  const { canUpdateTasks } = useWorkspacePermission();
+
+
   const [description, setDescription] = useState("");
   const [isEditing, setIsEditing] = useState(false);
+
 
   useEffect(() => {
     setDescription(task?.description ?? "");
@@ -47,9 +53,15 @@ export default function TaskDescription({ taskId, workspaceId }: TaskDescription
       <section>
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-sm font-semibold">Description</h2>
-            <Button variant="ghost" size="sm" onClick={() => setIsEditing(true)}>
-              Edit
-            </Button>
+
+          {
+            canUpdateTasks() && (
+              <Button variant="ghost" size="sm" onClick={() => setIsEditing(true)}>
+                Edit
+              </Button>
+            )
+          }
+
         </div>
         <p className="whitespace-pre-wrap text-sm text-muted-foreground">
           {task.description || "No description yet."}

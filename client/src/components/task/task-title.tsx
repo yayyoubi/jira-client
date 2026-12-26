@@ -6,6 +6,7 @@ import { Form, FormField } from "@/components/ui/form";
 import { useUpdateTaskTitle } from "#/hooks/mutations/task/use-update-task-title";
 import useGetTask from "@/hooks/queries/task/use-get-task";
 import debounce from "#/lib/debounce";
+import { useWorkspacePermission } from "#/hooks/use-workspace-permission";
 
 type TaskTitleProps = {
   taskId: string;
@@ -13,9 +14,11 @@ type TaskTitleProps = {
 };
 
 export default function TaskTitle({ taskId, workspaceId }: TaskTitleProps) {
-  
+
   const { data: task } = useGetTask(taskId, workspaceId);
   const { mutateAsync: updateTaskTitle } = useUpdateTaskTitle(workspaceId);
+  const { canUpdateTasks } = useWorkspacePermission();
+  const canEdit = canUpdateTasks();
   const isInitializedRef = useRef(false);
   const taskRef = useRef(task);
   const updateTaskRef = useRef(updateTaskTitle);
@@ -81,6 +84,7 @@ export default function TaskTitle({ taskId, workspaceId }: TaskTitleProps) {
           <input
             {...field}
             type="text"
+            readOnly={!canEdit}
             placeholder={"Click to add a title"}
             className="block h-auto w-full appearance-none border-0 bg-transparent p-0 font-heading text-[2rem] leading-[1.15] font-semibold tracking-[-0.02em] text-foreground outline-none placeholder:text-foreground/45"
             onChange={(e) => {

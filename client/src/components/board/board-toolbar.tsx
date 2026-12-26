@@ -1,7 +1,7 @@
 import { DUE_DATE_FILTER_VALUES, type BoardFilters, type DueDateFilterValue } from "#/hooks/use-task-filters"
 import { cn } from "#/lib/cn";
 import type { ProjectWithTasks } from "#/types/project"
-import { Filter } from "lucide-react";
+import { Filter, X } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "../ui/menu";
 import { getPriorityIcon } from "#/lib/priority";
 
@@ -83,6 +83,33 @@ export default function BoardToolbar({
             selectedDueDateFilter === dueDate ? null : dueDate,
         );
     };
+
+    const activeFilters = [
+        ...(filters.status ?? []).map((status) => ({
+            key: `status-${status}`,
+            label: project?.columns.find((column) => column.id === status || column.slug === status)?.name ?? status,
+            remove: () => toggleStatusFilter(status),
+        })),
+        ...(filters.priority ?? []).map((priority) => ({
+            key: `priority-${priority}`,
+            label: priority,
+            remove: () => togglePriorityFilter(priority),
+        })),
+        ...(filters.assignee ?? []).map((userId) => ({
+            key: `assignee-${userId}`,
+            label: users?.members?.find((member) => member.userId === userId)?.user?.name ?? "Unassigned",
+            remove: () => toggleAssigneeFilter(userId),
+        })),
+        ...(selectedDueDateFilter ? [{
+            key: `dueDate-${selectedDueDateFilter}`,
+            label: {
+                dueThisWeek: "Due this week",
+                dueNextWeek: "Due next week",
+                noDueDate: "No due date",
+            }[selectedDueDateFilter],
+            remove: () => selectDueDateFilter(selectedDueDateFilter),
+        }] : []),
+    ];
     return (
 
         <div className="border-border/80 border-b bg-card/80 backdrop-blur supports-[backdrop-filter]:bg-card/70">
@@ -144,9 +171,9 @@ export default function BoardToolbar({
                                                             : "text-foreground/90 hover:bg-accent/60 hover:text-foreground"
                                                             }`}
 
-                                                        onClick={() => toggleStatusFilter(column.id)}
+                                                        onClick={() => toggleStatusFilter(column.slug)}
                                                     >
-                                                        <CheckSlot checked={selectedStatusIds.includes(column.id)} />
+                                                        <CheckSlot checked={selectedStatusIds.includes(column.slug)} />
                                                         <span>
                                                             {column.name}
                                                         </span>
@@ -235,7 +262,7 @@ export default function BoardToolbar({
                                                             }`}
                                                         onClick={() => toggleAssigneeFilter(member.userId)}
                                                     >
-                                                        <CheckSlot checked />
+                                                        <CheckSlot checked={selectedAssigneeIds.includes(member.userId)} />
                                                         <span>
                                                             {member.user?.name}
                                                         </span>
@@ -319,6 +346,19 @@ export default function BoardToolbar({
 
                             </DropdownMenuContent>
                         </DropdownMenu>
+
+                        {activeFilters.map((filter) => (
+                            <button
+                                key={filter.key}
+                                type="button"
+                                onClick={filter.remove}
+                                className="inline-flex h-7 items-center gap-1 rounded-md border border-border bg-background px-2 text-xs text-foreground hover:bg-accent"
+                                title={`Remove ${filter.label} filter`}
+                            >
+                                <span className="max-w-32 truncate capitalize">{filter.label}</span>
+                                <X className="h-3 w-3 text-muted-foreground" />
+                            </button>
+                        ))}
 
                     </div>
 

@@ -6,6 +6,7 @@ import getActivitiesFromTaskId from "./controllers/get-activities"
 import updateComment from "./controllers/update-comment"
 import createComment from "./controllers/create-comment"
 import deleteComment from "./controllers/delete-comment"
+import { requireWorkspacePermission } from "../utils/require-workspace-permission"
 
 export const activityRoutes = new Hono()
     .get(
@@ -26,6 +27,7 @@ export const activityRoutes = new Hono()
         zValidator("json", createCommentBody),
         zValidator("query", workspaceIdSchema),
         workspaceAccessMiddleware("query"),
+        requireWorkspacePermission({ task: ["update"] }),
         async (c) => {
             const { taskId, comment } = c.req.valid("json");
             const userId = c.get("userId")
@@ -40,6 +42,7 @@ export const activityRoutes = new Hono()
         zValidator("json", updateCommentBody),
         zValidator("query", workspaceIdSchema),
         workspaceAccessMiddleware("query"),
+        requireWorkspacePermission({ task: ["update"] }),
         async (c) => {
             const { activityId, comment } = c.req.valid("json");
             const userId = c.get("userId")

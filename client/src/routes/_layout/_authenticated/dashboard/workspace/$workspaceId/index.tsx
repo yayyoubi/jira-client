@@ -8,6 +8,8 @@ import { Skeleton } from '#/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '#/components/ui/table'
 import icons from '#/constants/project-icons'
 import useGetProjects from '#/hooks/queries/project/use-get-projects'
+import { useWorkspacePermission } from '#/hooks/use-workspace-permission'
+import { formatDateMedium } from '#/lib/format'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { LayoutGrid, Plus } from 'lucide-react'
 import { useState } from 'react'
@@ -22,8 +24,12 @@ function RouteComponent() {
   const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false)
   const { workspaceId } = Route.useParams()
   const navigate = useNavigate()
+
+  const { canCreateProjects } = useWorkspacePermission()
+  const canCreate = canCreateProjects()
   const { data: projects, isLoading } = useGetProjects({ workspaceId })
   const handleCreateProject = () => {
+    if (!canCreate) return
     setIsCreateProjectOpen(true)
   }
   console.log("isCreateProjectOpen", isCreateProjectOpen)
@@ -44,15 +50,20 @@ function RouteComponent() {
         <WorkspaceLayout
           title='Projects'
           headerActions={
-            <Button
-              variant="outline"
-              size="xs"
-              onClick={handleCreateProject}
-            >
-              <Plus className='w-3 h-3' />
-              Create Project
-            </Button>
+
+            canCreate ? (
+              <Button
+                variant="outline"
+                size="xs"
+                onClick={handleCreateProject}
+              >
+                <Plus className='w-3 h-3' />
+                Create Project
+              </Button>
+
+            ) : null
           }
+
         >
           <Empty className='min-h-[60vh]'>
             <EmptyHeader>
@@ -76,7 +87,7 @@ function RouteComponent() {
 
           </Empty>
 
-        </WorkspaceLayout>
+        </WorkspaceLayout >
 
         <CreateProjectModal
           open={isCreateProjectOpen}
@@ -93,14 +104,18 @@ function RouteComponent() {
         <WorkspaceLayout
           title='Projects'
           headerActions={
-            <Button
-              variant="outline"
-              size="xs"
-              onClick={handleCreateProject}
-            >
-              <Plus className='w-3 h-3' />
-              Create Project
-            </Button>
+
+            canCreate ? (
+              <Button
+                variant="outline"
+                size="xs"
+                onClick={handleCreateProject}
+              >
+                <Plus className='w-3 h-3' />
+                Create Project
+              </Button>
+
+            ) : null
           }
         >
           <Table>
@@ -161,14 +176,18 @@ function RouteComponent() {
       <WorkspaceLayout
         title='Projects'
         headerActions={
-          <Button
-            variant="outline"
-            size="xs"
-            onClick={handleCreateProject}
-          >
-            <Plus className='w-3 h-3' />
-            Create Project
-          </Button>
+
+          canCreate ? (
+            <Button
+              variant="outline"
+              size="xs"
+              onClick={handleCreateProject}
+            >
+              <Plus className='w-3 h-3' />
+              Create Project
+            </Button>
+
+          ) : null
         }
       >
         <Table>
@@ -233,10 +252,9 @@ function RouteComponent() {
 
                     <TableCell className='py-3'>
                       <span className='text-sm text-muted-foreground'>
-                        {
-                          project.statistics.completionPercentage ? project.statistics.completionPercentage
-                            : "No due date"
-                        }
+                        {project.statistics.dueDate
+                          ? formatDateMedium(project.statistics.dueDate)
+                          : 'No due date'}
 
                       </span>
                     </TableCell>

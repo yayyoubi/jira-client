@@ -11,10 +11,11 @@ import {
 import { useUpdateTask } from "@/hooks/mutations/task/use-update-task";
 import { toast } from "@/lib/toast";
 import type Task from "@/types/task";
+import { useWorkspacePermission } from "#/hooks/use-workspace-permission";
 
 type TaskStartDatePopoverProps = {
   task: Task;
-  workspaceId : string;
+  workspaceId: string;
   children: React.ReactNode;
 };
 
@@ -25,6 +26,9 @@ export default function TaskStartDatePopover({
 }: TaskStartDatePopoverProps) {
   const [open, setOpen] = useState(false);
   const { mutateAsync: updateTask } = useUpdateTask(workspaceId);
+
+  const { canUpdateTasks } = useWorkspacePermission();
+  const canEdit = canUpdateTasks();
 
   const handleDateChange = async (date: Date | undefined) => {
     try {
@@ -40,6 +44,8 @@ export default function TaskStartDatePopover({
       );
     }
   };
+
+  if (!canEdit) return <>{children}</>;
 
 
   return (

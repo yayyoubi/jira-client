@@ -14,6 +14,7 @@ import { getColumnIcon } from "@/lib/column";
 import { toast } from "@/lib/toast";
 import type Task from "@/types/task";
 import { getStatusDisplayLabel } from "#/lib/priority";
+import { useWorkspacePermission } from "#/hooks/use-workspace-permission";
 
 type TaskStatusPopoverProps = {
   task: Task;
@@ -28,6 +29,8 @@ export default function TaskStatusPopover({
 }: TaskStatusPopoverProps) {
   const [open, setOpen] = useState(false);
   const { data: columns, isLoading, isError } = useGetColumns(task.projectId, workspaceId);
+  const { canUpdateTasks } = useWorkspacePermission();
+  const canEdit = canUpdateTasks();
   const statusOptions = useMemo(
     () =>
       (columns ?? []).map((col) => ({
@@ -62,6 +65,7 @@ export default function TaskStatusPopover({
     [task, updateTaskStatus],
   );
 
+  if (!canEdit) return <>{children}</>;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

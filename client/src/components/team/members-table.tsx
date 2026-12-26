@@ -48,6 +48,7 @@ import {
   TableRow,
 } from '../ui/table'
 import { authClient } from '#/lib/auth-client'
+import { useWorkspacePermission } from '#/hooks/use-workspace-permission'
 
 
 
@@ -100,6 +101,13 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
     useCancelInvitation()
   const { mutateAsync: updateMemberRole } = useUpdateWorkspaceUserRole()
   const { copy: copyInvitationLink } = useCopyInvitationLink()
+
+
+  const { canManageTeam, canRemoveMembers, canInviteUsers } =
+    useWorkspacePermission()
+  const canChangeRoles = Boolean(canManageTeam())
+  const canRemove = Boolean(canRemoveMembers())
+  const canInvite = Boolean(canInviteUsers())
 
 
   const sortedUsers = [...users].sort((a, b) => {
@@ -180,7 +188,7 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
           {sortedUsers.map((member) => {
             const isSelf = currentUser?.id === member.userId
             const showRoleSelect =
-              !isSelf && member.role !== 'owner'
+              canChangeRoles && !isSelf && member.role !== 'owner'
             const tone = toneFor(member.user.email)
             return (
               <TableRow key={member.user.email}>
@@ -233,6 +241,7 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                       <SelectContent>
                         <SelectItem value="admin">{'Admin'}</SelectItem>
                         <SelectItem value="member">{'Member'}</SelectItem>
+                        <SelectItem value="viewer">{'Viewer'}</SelectItem>
                       </SelectContent>
                     </Select>
                   ) : (
@@ -245,7 +254,7 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                   {member.createdAt ? formatDateMedium(member.createdAt) : '–'}
                 </TableCell>
                 <TableCell className="pe-6 py-3 text-right">
-                  {!isSelf ? (
+                  {!isSelf && canRemove ? (
                     <Menu>
                       <MenuTrigger
                         render={
@@ -311,35 +320,41 @@ function MembersTable({ workspaceId, invitations, users }: Props) {
                 –
               </TableCell>
               <TableCell className="pe-6 py-3 text-right">
+                {
+                  canInvite ? (
+                    <Menu>
+                      <MenuTrigger
+                        render={
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-muted-foreground"
+                            aria-label={'Invitation actions'}
+                          />
+                        }
+                      >
+                        <EllipsisIcon className="size-4" />
+                      </MenuTrigger>
+                      <MenuPopup align="end">
+                        <MenuItem
+                          onClick={() => copyInvitationLink(invitation.id)}
+                        >
+                          <CopyIcon className="size-4" />
+                          {'Copy link'}
+                        </MenuItem>
+                        <MenuItem
+                          onClick={() => setInvitationToCancel(invitation)}
+                        >
+                          <TrashIcon className="size-4" />
+                          {'Cancel Invitation'}
+                        </MenuItem>
+                      </MenuPopup>
+                    </Menu>
+                  ) : null
 
-                <Menu>
-                  <MenuTrigger
-                    render={
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-muted-foreground"
-                        aria-label={'Invitation actions'}
-                      />
-                    }
-                  >
-                    <EllipsisIcon className="size-4" />
-                  </MenuTrigger>
-                  <MenuPopup align="end">
-                    <MenuItem
-                      onClick={() => copyInvitationLink(invitation.id)}
-                    >
-                      <CopyIcon className="size-4" />
-                      {'Copy link'}
-                    </MenuItem>
-                    <MenuItem
-                      onClick={() => setInvitationToCancel(invitation)}
-                    >
-                      <TrashIcon className="size-4" />
-                      {'Cancel Invitation'}
-                    </MenuItem>
-                  </MenuPopup>
-                </Menu>
+                }
+
+
               </TableCell>
             </TableRow>
           ))}

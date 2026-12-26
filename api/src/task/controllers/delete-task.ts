@@ -4,6 +4,7 @@ import { db } from "../../database";
 import { task } from "../../database/schema";
 
 async function deleteTask(taskId: string, currentUserId: string) {
+  console.log("delete the task")
   const taskData = await db.query.task.findFirst({
     where: {
       id: taskId,

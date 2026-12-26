@@ -8,19 +8,25 @@ export function useDeleteTask() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: deleteTask,
-    onSuccess: (deletedTask) => {
-      queryClient.setQueryData<ProjectWithTasks | undefined>(
-        ["tasks", deletedTask.projectId],
-        (project) =>
-          project ? removeTaskFromProject(project, deletedTask.id) : project,
+    mutationFn: ({ taskId, workspaceId }: { taskId: string; workspaceId: string }) =>
+      deleteTask(taskId, workspaceId),
+    onSuccess: (deletedTask, variables) => {
+      queryClient.setQueryData<{ data: ProjectWithTasks } | undefined>(
+        ["tasks", variables.workspaceId, deletedTask.projectId],
+        (cachedResponse) =>
+          cachedResponse
+            ? {
+                ...cachedResponse,
+                data: removeTaskFromProject(cachedResponse.data, deletedTask.id),
+              }
+            : cachedResponse,
       );
       queryClient.removeQueries({
         queryKey: ["task", deletedTask.id],
         exact: true,
       });
       void queryClient.invalidateQueries({
-        queryKey: ["tasks", deletedTask.projectId],
+        queryKey: ["tasks", variables.workspaceId, deletedTask.projectId],
       });
 
       const { project, setProject } = useProjectStore.getState();

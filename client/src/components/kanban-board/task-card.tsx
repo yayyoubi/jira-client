@@ -13,14 +13,16 @@ import { getPriorityIcon } from "#/lib/priority";
 import { dueDateStatusColors, getDueDateStatus, isTaskCompleted } from "#/lib/due-date-status";
 import { Calendar, CalendarClock, CalendarX } from "lucide-react";
 import { format } from 'date-fns'
-import TaskCardContextMenuContent from "./task-card-context-menu";
 import { AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "../ui/alert-dialog";
 import { Button } from "../ui/button";
 import { toast } from "#/lib/toast";
 import { useDeleteTask } from "#/hooks/mutations/task/use-delete-task";
+import { useWorkspacePermission } from "#/hooks/use-workspace-permission";
 function TaskCard({ task }: {
     task: Task
 }) {
+    const { canUpdateTasks } = useWorkspacePermission();
+    const canEdit = canUpdateTasks();
     const {
         attributes,
         listeners,
@@ -29,7 +31,7 @@ function TaskCard({ task }: {
         transition,
         isDragging
 
-    } = useSortable({ id: task.id })
+    } = useSortable({ id: task.id, disabled: !canEdit })
     const [isDeleteTaskModelOpen, setIsDeleteTaskModelOpen] = useState(false)
     const { project } = useProjectStore()
     const { data: workspace } = useActiveWorkspace()
@@ -68,10 +70,12 @@ function TaskCard({ task }: {
 
     const handleDeleteTask = async () => {
         try {
-            await deleteTask(task.id);
+            if (!workspace?.id) return;
+            await deleteTask({ taskId: task.id, workspaceId: workspace.id });
             toast.success("Task deleted")
 
         } catch (error) {
+            console.log("error", error)
             toast.error("Failed to delete task")
         }
     }
@@ -87,16 +91,16 @@ function TaskCard({ task }: {
 
 
     return (
-        <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
+        <div ref={setNodeRef} style={style} {...(canEdit ? attributes : {})} {...(canEdit ? listeners : {})}>
             <ContextMenu>
                 <ContextMenuTrigger asChild>
                     <div
                         onClick={handleTaskCardClick}
-                        className={`group border-border relative rounded-lg border bg-background p-3 shadow-xs/5 transition-[background-color,border-color,box-shadow,scale] duration-150 ease-out active:scale-[0.98]  cursor-move
+                        className={`group border-border relative rounded-lg border bg-background p-3 shadow-xs/5 transition-[background-color,border-color,box-shadow,scale] duration-150 ease-out active:scale-[0.98] cursor-move
                              ${isDragging
                                 ? "border-ring/40 bg-card shadow-lg"
                                 : "hover:border-border/90 hover:bg-background hover:shadow-sm"
-                            } `}
+                            }  `}
 
 
 
@@ -148,27 +152,29 @@ function TaskCard({ task }: {
 
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-1.5">
+                            <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                                 <span className="inline-flex items-center gap-1 rounded border border-border/70 bg-muted/55 px-2 py-1 text-[10px] font-medium text-muted-foreground h-5.5">
                                     {
                                         getPriorityIcon(task?.priority ?? "")
                                     }
                                 </span>
 
-                            </div>
 
-                            <div
-                                className={`flex items-center gap-1 text-[10px] px-2 py-1 rounded h-5.5 ${dueDateStatusColors[getDueDateStatus(task.dueDate, taskIsCompleted)]}`}
-                            >
-                                {getDueDateStatus(task.dueDate, taskIsCompleted) ===
-                                    "overdue" && <CalendarX className="w-3 h-3" />}
-                                {getDueDateStatus(task.dueDate, taskIsCompleted) ===
-                                    "due-soon" && <CalendarClock className="w-3 h-3" />}
-                                {(getDueDateStatus(task.dueDate, taskIsCompleted) ===
-                                    "far-future" ||
-                                    getDueDateStatus(task.dueDate, taskIsCompleted) ===
-                                    "no-due-date") && <Calendar className="w-3 h-3" />}
-                                <span>{format(new Date(task.dueDate), "MMM d")}</span>
+
+                                <div
+                                    className={`flex items-center gap-1 text-[10px] px-2 py-1 rounded h-5.5 ${dueDateStatusColors[getDueDateStatus(task.dueDate, taskIsCompleted)]}`}
+                                >
+                                    {getDueDateStatus(task.dueDate, taskIsCompleted) ===
+                                        "overdue" && <CalendarX className="w-3 h-3" />}
+                                    {getDueDateStatus(task.dueDate, taskIsCompleted) ===
+                                        "due-soon" && <CalendarClock className="w-3 h-3" />}
+                                    {(getDueDateStatus(task.dueDate, taskIsCompleted) ===
+                                        "far-future" ||
+                                        getDueDateStatus(task.dueDate, taskIsCompleted) ===
+                                        "no-due-date") && <Calendar className="w-3 h-3" />}
+                                    <span>{format(new Date(task.dueDate), "MMM d")}</span>
+
+                                </div>
 
                             </div>
 
@@ -178,17 +184,7 @@ function TaskCard({ task }: {
 
                 </ContextMenuTrigger>
 
-                {
-                    project && workspace && (
-                        <TaskCardContextMenuContent
-                            task={task}
-                            projectId={project.id}
-                            workspaceId={workspace.id}
-                            onDeleteClick={() => setIsDeleteTaskModelOpen(true)}
 
-                        />
-                    )
-                }
 
 
             </ContextMenu>

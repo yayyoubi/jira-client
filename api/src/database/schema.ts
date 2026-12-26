@@ -1,6 +1,7 @@
 import { defineRelations } from "drizzle-orm";
 import { pgTable, text, timestamp, boolean, integer, index, jsonb } from "drizzle-orm/pg-core";
 
+
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
@@ -239,7 +240,7 @@ export const relations = defineRelations(
     project,
     task,
     column,
-    activity
+    activity,
   },
   (r) => ({
     user: {
@@ -379,6 +380,5 @@ export const relations = defineRelations(
         to: r.user.id
       })
     }
-
   }),
 ) 

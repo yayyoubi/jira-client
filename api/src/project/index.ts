@@ -7,6 +7,7 @@ import createProject from "./controllers/create-project";
 import getProject from "./controllers/get-project";
 import deleteProject from "./controllers/delete-project";
 import reorderProjects from "./controllers/reorder-projects";
+import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 export const projectRoutes = new Hono()
     .get(
         "/",
@@ -25,14 +26,15 @@ export const projectRoutes = new Hono()
         "/",
         zValidator("json", createProjectBody),
         workspaceAccessMiddleware("body"),
+        requireWorkspacePermission({ project: ["create"] }),
         async (c) => {
             const { name, icon, slug } = c.req.valid("json")
             const workspaceId = c.get("workspaceId")
             const project = await createProject(
                 workspaceId,
                 name,
-                icon,
-                slug
+                slug,
+                icon
             )
 
             return c.json(project, 200)

@@ -13,6 +13,7 @@ import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-
 import { getInitials } from "@/lib/get-initials";
 import { toast } from "@/lib/toast";
 import type Task from "@/types/task";
+import { useWorkspacePermission } from "#/hooks/use-workspace-permission";
 
 const INITIAL_VISIBLE_USERS = 40;
 const VISIBLE_USERS_STEP = 40;
@@ -34,6 +35,9 @@ export default function TaskAssigneePopover({
   );
   const { mutateAsync: updateTaskAssignee } = useUpdateTaskAssignee();
   const { data: workspaceUsers } = useGetActiveWorkspaceUsers(workspaceId);
+  const { canAssignTasks } = useWorkspacePermission();
+  const canAssign = canAssignTasks();
+
 
   const usersOptions = useMemo(() => {
     return workspaceUsers?.members?.map((member) => ({
@@ -94,6 +98,7 @@ export default function TaskAssigneePopover({
     [usersOptions?.length],
   );
 
+  if (!canAssign) return <>{children}</>;
 
 
   return (

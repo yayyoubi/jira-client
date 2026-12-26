@@ -69,6 +69,7 @@ import {
   AlertDialogTitle,
 } from "./ui/alert-dialog";
 import { Button } from "./ui/button";
+import { useWorkspacePermission } from "#/hooks/use-workspace-permission";
 
 function SortableProjectItem({
   id,
@@ -141,6 +142,12 @@ export function NavProjects() {
   const draggingProject = projects?.find(
     (project) => project.id === draggingProjectId,
   );
+
+  const { canCreateProjects, canDeleteProjects } =
+    useWorkspacePermission();
+  const canCreate = canCreateProjects();
+  const canDeleteProject = canDeleteProjects();
+
 
   const isCurrentProject = (projectId: string) => {
     return (
@@ -288,17 +295,29 @@ export function NavProjects() {
                                 <span>{"Share project"}</span>
                               </DropdownMenuItem>
 
-                              <DropdownMenuSeparator />
-                              <DropdownMenuItem
-                                className="h-7 items-start text-destructive cursor-pointer text-sm"
-                                onClick={() => {
-                                  setProjectToDeleteID(project.id);
-                                  setIsDeleteProjectModalOpen(true);
-                                }}
-                              >
-                                <Trash2 className="text-destructive" />
-                                <span>{"Delete project"}</span>
-                              </DropdownMenuItem>
+                              {
+                                canDeleteProject && (
+
+
+
+                                  <>
+
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem
+                                      className="h-7 items-start text-destructive cursor-pointer text-sm"
+                                      onClick={() => {
+                                        setProjectToDeleteID(project.id);
+                                        setIsDeleteProjectModalOpen(true);
+                                      }}
+                                    >
+                                      <Trash2 className="text-destructive" />
+                                      <span>{"Delete project"}</span>
+                                    </DropdownMenuItem>
+
+                                  </>
+                                )
+
+                              }
 
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -307,16 +326,23 @@ export function NavProjects() {
                     })}
                   </SortableContext>
 
+                  {
+                    canCreate && (
+                      <SidebarMenuItem className="mt-1">
+                        <SidebarMenuButton
+                          size="default"
+                          className="h-8 ps-3.5 text-sm hover:bg-transparent hover:text-sidebar-accent-foreground active:bg-transparent"
+                          onClick={() => setIsCreateProjectModalOpen(true)}
+                        >
+                          <span>{"Add project"}</span>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
 
-                  <SidebarMenuItem className="mt-1">
-                    <SidebarMenuButton
-                      size="default"
-                      className="h-8 ps-3.5 text-sm hover:bg-transparent hover:text-sidebar-accent-foreground active:bg-transparent"
-                      onClick={() => setIsCreateProjectModalOpen(true)}
-                    >
-                      <span>{"Add project"}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
+                    )
+
+
+
+                  }
                 </SidebarMenu>
 
                 {createPortal(
@@ -333,7 +359,7 @@ export function NavProjects() {
             </SidebarGroupContent>
           </CollapsiblePanel>
         </SidebarGroup>
-      </Collapsible>
+      </Collapsible >
 
       <CreateProjectModal
         open={isCreateProjectModalOpen}

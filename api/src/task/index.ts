@@ -14,6 +14,7 @@ import updateTaskStatus from "./controllers/update-task-status";
 import updateTaskAssignee from "./controllers/update-task-assignee";
 import updateTaskTitle from "./controllers/update-task-title";
 import updateTaskDescription from "./controllers/update-task-description";
+import { requireWorkspacePermission } from "../utils/require-workspace-permission";
 
 export const taskRoutes = new Hono()
     .get(
@@ -34,6 +35,8 @@ export const taskRoutes = new Hono()
         zValidator("json", createTaskBody),
         zValidator("param", projectIdParam),
         workspaceAccessMiddleware("body"),
+        requireWorkspacePermission({ task: ["create"] }),
+
         async (c) => {
             const { projectId } = c.req.valid("param");
             const body = c.req.valid("json");
@@ -56,6 +59,7 @@ export const taskRoutes = new Hono()
         zValidator("json", updateTaskBody),
         zValidator("param", taskParam),
         workspaceAccessMiddleware("body"),
+        requireWorkspacePermission({ task: ["update"] }),
         async (c) => {
             const { id } = c.req.valid("param");
             const {
@@ -69,7 +73,6 @@ export const taskRoutes = new Hono()
                 position,
                 userId,
             } = c.req.valid("json");
-            const currentUserId = c.get("userId");
             const parsedStartDate =
                 startDate !== undefined
                     ? validateAndParseDate(startDate, "startDate")
@@ -90,7 +93,6 @@ export const taskRoutes = new Hono()
                 priority,
                 position,
                 userId,
-                currentUserId,
             );
             return c.json(task, 200);
 
@@ -102,6 +104,7 @@ export const taskRoutes = new Hono()
         zValidator("query", workspaceIdSchema),
         zValidator("param", taskParam),
         workspaceAccessMiddleware("query"),
+        requireWorkspacePermission({ task: ["update"] }),
         async (c) => {
             const { id } = c.req.valid("param");
             const { dueDate = null } = c.req.valid("json");
@@ -121,6 +124,7 @@ export const taskRoutes = new Hono()
         zValidator("query", workspaceIdSchema),
         zValidator("param", taskParam),
         workspaceAccessMiddleware("query"),
+        requireWorkspacePermission({ task: ["update"] }),
         async (c) => {
             const { id } = c.req.valid("param");
             const { description } = c.req.valid("json");
@@ -139,6 +143,8 @@ export const taskRoutes = new Hono()
         zValidator("query", workspaceIdSchema),
         zValidator("param", taskParam),
         workspaceAccessMiddleware("query"),
+        requireWorkspacePermission({ task: ["assign"] }),
+
         async (c) => {
             const { id } = c.req.valid("param");
             const { userId } = c.req.valid("json");
@@ -153,6 +159,7 @@ export const taskRoutes = new Hono()
         zValidator("param", taskParam),
         zValidator("query", workspaceIdSchema),
         workspaceAccessMiddleware("query"),
+        requireWorkspacePermission({ task: ["update"] }),
         async (c) => {
             const { id } = c.req.valid("param");
             const { priority } = c.req.valid("json");
@@ -168,6 +175,7 @@ export const taskRoutes = new Hono()
         zValidator("query", workspaceIdSchema),
         zValidator("param", taskParam),
         workspaceAccessMiddleware("query"),
+        requireWorkspacePermission({ task: ["update"] }),
         async (c) => {
             const { id } = c.req.valid("param");
             const { status } = c.req.valid("json");
@@ -182,6 +190,7 @@ export const taskRoutes = new Hono()
         zValidator("query", workspaceIdSchema),
         zValidator("param", taskParam),
         workspaceAccessMiddleware("query"),
+        requireWorkspacePermission({ task: ["update"] }),
         async (c) => {
             const { id } = c.req.valid("param");
             const { title } = c.req.valid("json");
@@ -205,8 +214,10 @@ export const taskRoutes = new Hono()
     )
     .delete(
         "/:id",
+        zValidator("json", workspaceIdSchema),
         zValidator("param", taskParam),
         workspaceAccessMiddleware("body"),
+        requireWorkspacePermission({ task: ["delete"] }),
         async (c) => {
             const { id } = c.req.valid("param");
             const currentUserId = c.get("userId");

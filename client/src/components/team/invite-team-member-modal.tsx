@@ -27,6 +27,7 @@ import {
 } from '../ui/form'
 import { Input } from '../ui/input'
 import InvitationLinkField from './invitation-link-field'
+import { useWorkspacePermission } from '#/hooks/use-workspace-permission'
 
 type Props = {
   open: boolean
@@ -43,6 +44,8 @@ function InviteTeamMemberModal({ open, onClose }: Props) {
   const { mutateAsync } = useInviteWorkspaceUser()
   const queryClient = useQueryClient()
   const { data: workspace } = useActiveWorkspace()
+  const { canInviteUsers } = useWorkspacePermission()
+  const canInvite = canInviteUsers()
   const workspaceId = workspace?.id
   const [createdInvitation, setCreatedInvitation] = useState<{
     id: string
@@ -62,12 +65,17 @@ function InviteTeamMemberModal({ open, onClose }: Props) {
       return
     }
 
+    if (!canInvite) {
+      toast.error('Failed to invite team member')
+      return
+    }
+
     try {
       const invitation = await mutateAsync({
         email,
         workspaceId,
         role: 'member',
-      }) 
+      })
       await queryClient.refetchQueries({
         queryKey: ['workspace-users', workspaceId],
       })
@@ -161,7 +169,7 @@ function InviteTeamMemberModal({ open, onClose }: Props) {
                 <Button
                   type="submit"
                   size="sm"
-                  disabled={!workspaceId}
+                  disabled={!workspaceId || !canInvite}
                 >
                   {'Send Invitation'}
                 </Button>
